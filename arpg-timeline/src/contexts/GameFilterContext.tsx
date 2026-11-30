@@ -22,11 +22,13 @@ import { GameFilterCategory } from "@/lib/cms/gameTags";
 import { parseGamesFromSanity } from "@/lib/cms/parseGamesFromSanity";
 import { SanityGame } from "@/lib/cms/queries/indexQuery";
 import { getHiddenGamesSummary, HiddenGamesSummary } from "@/lib/filters/filterState";
+import { DEFAULT_GAME_SORT, GameSort } from "@/lib/games/sortGames";
 import { sa_event } from "@/lib/sa_event";
 import {
     getStoredHiddenStripEnabled,
     setStoredHiddenStripEnabled,
 } from "@/lib/storage/filterOnboardingStorage";
+import { getStoredGameSort, setStoredGameSort } from "@/lib/storage/gameSortStorage";
 
 interface GameFilterContextType {
     games: Game[];
@@ -52,6 +54,8 @@ interface GameFilterContextType {
     resetToPreset: () => void;
     isHiddenStripEnabled: boolean;
     setHiddenStripEnabled: (enabled: boolean) => void;
+    sort: GameSort;
+    setSort: (sort: GameSort) => void;
 }
 
 const GameFilterContext = createContext<GameFilterContextType | undefined>(undefined);
@@ -131,6 +135,8 @@ export const GameFilterProvider = ({ children, games, category }: GameFilterProv
                             resetToPreset: () => {},
                             isHiddenStripEnabled: true,
                             setHiddenStripEnabled: () => {},
+                            sort: DEFAULT_GAME_SORT,
+                            setSort: () => {},
                         }}
                     >
                         {children}
@@ -176,6 +182,11 @@ const UnsafeGameFilterProvider = ({ children, games, category }: UnsafeGameFilte
         setStoredHiddenStripEnabled(enabled);
         if (!enabled) sa_event("hidden_markers_disabled");
     }, []);
+    const [sort, setSortState] = useState(getStoredGameSort);
+    const setSort = useCallback((next: GameSort) => {
+        setSortState(next);
+        setStoredGameSort(next);
+    }, []);
     // Ticks so strip countdowns and just-started chips stay current
     const [now, setNow] = useState(Date.now);
     useEffect(() => {
@@ -220,8 +231,12 @@ const UnsafeGameFilterProvider = ({ children, games, category }: UnsafeGameFilte
             resetToPreset,
             isHiddenStripEnabled,
             setHiddenStripEnabled,
+            sort,
+            setSort,
         }),
         [
+            sort,
+            setSort,
             hiddenGamesSummary,
             isFiltersOpen,
             setFiltersOpen,

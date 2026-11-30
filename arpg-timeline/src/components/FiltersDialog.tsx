@@ -4,6 +4,7 @@ import { Filter, RotateCcw } from "lucide-react";
 import { SanityImageAssetDocument } from "next-sanity";
 import { forwardRef } from "react";
 
+import { GameSortControls } from "@/components/GameSortToggle";
 import { SanityImage } from "@/components/SanityImage";
 import { useGameFilterContext } from "@/contexts/GameFilterContext";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
@@ -43,9 +44,11 @@ export const FiltersDialog = ({
     disabled = false,
     open,
     onOpenChange,
+    showSort = false,
 }: FiltersDialogProps & {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    showSort?: boolean;
 }) => {
     const isMounted = useHasMounted();
     const { isLg } = useBreakpoint("lg");
@@ -64,6 +67,7 @@ export const FiltersDialog = ({
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                 </DialogHeader>
+                {showSort && <GameSortControls />}
                 <FilterPresetControls />
                 <Filters
                     checked={checked}

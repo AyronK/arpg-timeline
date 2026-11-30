@@ -21,6 +21,7 @@ type MobileBottomMenuProps = {
     category: GameFilterCategory;
     onLoadingChange: (loading: boolean) => void;
     isFiltersDisabled?: boolean;
+    showSort?: boolean;
 };
 
 export function MobileBottomMenu({
@@ -28,6 +29,7 @@ export function MobileBottomMenu({
     category,
     onLoadingChange,
     isFiltersDisabled = false,
+    showSort = false,
 }: MobileBottomMenuProps) {
     const { isLg } = useBreakpoint("lg");
     const { isFiltersOpen, setFiltersOpen } = filtersProps;
@@ -94,6 +96,7 @@ export function MobileBottomMenu({
                                     filtersProps={filtersProps}
                                     category={category}
                                     isFiltersDisabled={isFiltersDisabled}
+                                    showSort={showSort}
                                     isDrawerOpen={isDrawerOpen}
                                     onDrawerOpenChange={setFiltersOpen}
                                 />
