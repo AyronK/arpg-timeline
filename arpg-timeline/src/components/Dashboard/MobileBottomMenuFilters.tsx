@@ -1,5 +1,5 @@
 import { Description } from "@radix-ui/react-toast";
-import { Filter, Newspaper, X } from "lucide-react";
+import { ArrowDownUp, Filter, Newspaper, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -22,8 +22,6 @@ import {
 import { FilterPresetControls, Filters } from "../FiltersDialog";
 import { GameSortControls } from "../GameSortToggle";
 
-const title = "Choose your games";
-
 interface MobileBottomMenuFiltersProps {
     filtersProps: GameFiltersProps;
     category: GameFilterCategory;
@@ -42,6 +40,9 @@ export function MobileBottomMenuFilters({
 }: MobileBottomMenuFiltersProps) {
     const { isMd } = useBreakpoint("md");
     const searchParams = useSearchParams();
+
+    const isSortOnly = isFiltersDisabled && showSort;
+    const TriggerIcon = isSortOnly ? ArrowDownUp : Filter;
 
     const currentParams = searchParams.toString();
     const newsHref = currentParams ? `/games/news?${currentParams}` : "/games/news";
@@ -70,31 +71,39 @@ export function MobileBottomMenuFilters({
                         size="sm"
                         disabled={isFiltersDisabled && !showSort}
                         className="relative flex flex-col items-center gap-1 text-gray-300 hover:bg-transparent hover:text-blue-400"
-                        data-sa-click="filters"
+                        data-sa-click={isSortOnly ? "sort" : "filters"}
                     >
-                        <Filter className="h-5 w-5" />
-                        <span className="text-[0.65rem] leading-2 font-medium">Filters</span>
+                        <TriggerIcon className="h-5 w-5" />
+                        <span className="text-[0.65rem] leading-2 font-medium">
+                            {isSortOnly ? "Sort" : "Filters"}
+                        </span>
                     </Button>
                 </DrawerTrigger>
                 <DrawerContent className={!isMd ? "left-0" : undefined}>
                     <DrawerDescription className="sr-only">Filters dialog</DrawerDescription>
                     <DrawerHeader className="border-border border-b pt-3! pb-3">
-                        <DrawerTitle>{title}</DrawerTitle>
+                        <DrawerTitle>{isSortOnly ? "Sort games" : "Choose your games"}</DrawerTitle>
                         <DrawerDescription asChild>
                             <Description />
                         </DrawerDescription>
                     </DrawerHeader>
-                    <div className="overflow-y-auto pt-3">
-                        {showSort && <GameSortControls />}
-                        <FilterPresetControls />
-                        <Filters
-                            checked={filtersProps.activeFilters}
-                            filters={filtersProps.gameFilters}
-                            onCheckedChange={filtersProps.toggleGameFilter}
-                            onGroupCheckedChange={filtersProps.toggleGroupFilter}
-                            disabled={isFiltersDisabled}
-                        />
-                    </div>
+                    {isSortOnly ? (
+                        <div className="pt-3 pb-18">
+                            <GameSortControls className="mb-0 border-b-0 pb-0" />
+                        </div>
+                    ) : (
+                        <div className="overflow-y-auto pt-3">
+                            {showSort && <GameSortControls />}
+                            <FilterPresetControls />
+                            <Filters
+                                checked={filtersProps.activeFilters}
+                                filters={filtersProps.gameFilters}
+                                onCheckedChange={filtersProps.toggleGameFilter}
+                                onGroupCheckedChange={filtersProps.toggleGroupFilter}
+                                disabled={isFiltersDisabled}
+                            />
+                        </div>
+                    )}
                     <DrawerFooter className="bg-background absolute right-0 bottom-0 left-0 z-50 h-14 border-t border-slate-500 p-0!">
                         <DrawerClose asChild>
                             <Button className="h-14! flex-1" variant="ghost">

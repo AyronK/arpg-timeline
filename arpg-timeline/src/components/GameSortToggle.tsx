@@ -68,8 +68,13 @@ export const GameSortToggle = ({
     );
 };
 
-export const GameSortControls = () => (
-    <div className="border-border mb-6 flex flex-wrap items-center justify-between gap-3 border-b px-6 pb-4 lg:px-0">
+export const GameSortControls = ({ className }: { className?: string }) => (
+    <div
+        className={cn(
+            "border-border mb-6 flex flex-wrap items-center justify-between gap-3 border-b px-6 pb-4 lg:px-0",
+            className,
+        )}
+    >
         <span className="text-sm">Sort by</span>
         <GameSortToggle />
     </div>
