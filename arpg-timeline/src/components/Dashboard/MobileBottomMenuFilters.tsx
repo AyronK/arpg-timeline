@@ -20,6 +20,7 @@ import {
 } from "@/ui/Drawer";
 
 import { FilterPresetControls, Filters } from "../FiltersDialog";
+import { GameSortControls } from "../GameSortToggle";
 
 const title = "Choose your games";
 
@@ -27,6 +28,7 @@ interface MobileBottomMenuFiltersProps {
     filtersProps: GameFiltersProps;
     category: GameFilterCategory;
     isFiltersDisabled?: boolean;
+    showSort?: boolean;
     isDrawerOpen: boolean;
     onDrawerOpenChange: (open: boolean) => void;
 }
@@ -34,6 +36,7 @@ interface MobileBottomMenuFiltersProps {
 export function MobileBottomMenuFilters({
     filtersProps,
     isFiltersDisabled = false,
+    showSort = false,
     isDrawerOpen,
     onDrawerOpenChange,
 }: MobileBottomMenuFiltersProps) {
@@ -65,7 +68,7 @@ export function MobileBottomMenuFilters({
                     <Button
                         variant="ghost"
                         size="sm"
-                        disabled={isFiltersDisabled}
+                        disabled={isFiltersDisabled && !showSort}
                         className="relative flex flex-col items-center gap-1 text-gray-300 hover:bg-transparent hover:text-blue-400"
                         data-sa-click="filters"
                     >
@@ -82,6 +85,7 @@ export function MobileBottomMenuFilters({
                         </DrawerDescription>
                     </DrawerHeader>
                     <div className="overflow-y-auto pt-3">
+                        {showSort && <GameSortControls />}
                         <FilterPresetControls />
                         <Filters
                             checked={filtersProps.activeFilters}

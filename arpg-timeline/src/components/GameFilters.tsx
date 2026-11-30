@@ -19,6 +19,7 @@ export type GameFiltersProps = {
     disabled?: boolean;
     isFiltersOpen: boolean;
     setFiltersOpen: (open: boolean) => void;
+    showSort?: boolean;
 };
 
 export const GameFilters = ({
@@ -29,6 +30,7 @@ export const GameFilters = ({
     disabled = false,
     isFiltersOpen,
     setFiltersOpen,
+    showSort,
 }: GameFiltersProps) => (
     <div className="">
         <ErrorBoundary fallback={<WidgetDiedFallback />}>
@@ -40,6 +42,7 @@ export const GameFilters = ({
                 disabled={disabled}
                 open={isFiltersOpen}
                 onOpenChange={setFiltersOpen}
+                showSort={showSort}
             />
         </ErrorBoundary>
     </div>

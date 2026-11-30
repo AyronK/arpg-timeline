@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { GameFilters } from "@/components/GameFilters";
+import { GameSortToggle } from "@/components/GameSortToggle";
 import { OnboardingModal } from "@/components/OnboardingModal";
 import { useGameFilterContext } from "@/contexts/GameFilterContext";
 import { useGameCategories } from "@/hooks/useGameCategories";
 import { useHighlightGame } from "@/hooks/useHighlightGame";
 import { useTimelineEvents } from "@/hooks/useTimelineEvents";
 import { Game, GameStatistics } from "@/lib/cms/games.types";
+import { sortGames } from "@/lib/games/sortGames";
 import { cn } from "@/lib/utils";
 
 import { CantFindGame } from "./CantFindGame";
@@ -24,9 +26,10 @@ export const GamesAndEventsGrid = ({
     statistics: Record<string, GameStatistics>;
 }) => {
     const [isLoading, setIsLoading] = useState(false);
-    const { filteredGames, totalGames, category, ...filtersProps } = useGameFilterContext();
+    const { filteredGames, totalGames, category, sort, ...filtersProps } = useGameFilterContext();
     const events = useTimelineEvents(filteredGames);
     const { allGames } = useGameCategories(filteredGames);
+    const sortedGames = useMemo(() => sortGames(allGames, sort), [allGames, sort]);
     useHighlightGame();
 
     const handleLoadingChange = (loading: boolean) => {
@@ -56,7 +59,12 @@ export const GamesAndEventsGrid = ({
                             category={category}
                             onLoadingChange={handleLoadingChange}
                         />
-                        <GameFilters {...filtersProps} disabled={category !== "featured"} />
+                        <GameSortToggle compact />
+                        <GameFilters
+                            {...filtersProps}
+                            disabled={category !== "featured"}
+                            showSort
+                        />
                     </div>
                 </div>
                 <h2 className="sr-only">Seasons</h2>
@@ -66,7 +74,7 @@ export const GamesAndEventsGrid = ({
                         { "opacity-0": isLoading },
                     )}
                 >
-                    <Games games={allGames} statistics={statistics} />
+                    <Games games={sortedGames} statistics={statistics} />
                     <CantFindGame />
                     {filteredGames.length > 1 && <Events events={events} />}
                 </div>
@@ -74,6 +82,7 @@ export const GamesAndEventsGrid = ({
             <MobileBottomMenu
                 category={category}
                 isFiltersDisabled={category !== "featured"}
+                showSort
                 onLoadingChange={handleLoadingChange}
                 filtersProps={filtersProps}
             />
